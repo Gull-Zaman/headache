@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Headache Assessment Proforma</title>
+<style>
+  :root{ --fg:#1f2937; --muted:#6b7280; --line:#e5e7eb; --bg:#ffffff; }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,Arial; color:var(--fg); background:var(--bg); margin:0}
+  .page{max-width:900px; margin:24px auto; padding:24px; border:1px solid var(--line); border-radius:12px}
+  header{display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:12px}
+  .title{font-size:1.5rem; font-weight:800}
+  .actions{display:flex; gap:8px; flex-wrap:wrap}
+  button{padding:8px 12px; border:1px solid var(--line); background:#f9fafb; cursor:pointer; border-radius:8px}
+  button:hover{background:#f3f4f6}
+  .grid{display:grid; gap:8px}
+  .grid.cols-2{grid-template-columns: 1fr 1fr}
+  .grid.cols-3{grid-template-columns: repeat(3, 1fr)}
+  .grid.cols-4{grid-template-columns: repeat(4, 1fr)}
+  .row{display:flex; gap:8px; align-items:center}
+  h2{font-size:1rem; margin:16px 0 8px; padding-top:8px; border-top:2px solid var(--line)}
+  label{font-size:.9rem}
+  input[type="text"], input[type="number"], input[type="date"], textarea, select{width:100%; border:1px solid var(--line); border-radius:6px; padding:6px 8px; font-size:.92rem}
+  textarea{min-height:70px; resize:vertical}
+  .muted{color:var(--muted); font-size:.8rem}
+  table{width:100%; border-collapse:collapse; font-size:.9rem}
+  th, td{border:1px solid var(--line); padding:6px 8px; vertical-align:top}
+  th{background:#f9fafb; text-align:left}
+  .checkboxes{display:flex; flex-wrap:wrap; gap:10px}
+  .field{display:flex; align-items:center; gap:6px}
+  .field input[type="checkbox"]{transform:translateY(1px)}
+  footer{margin-top:12px; display:flex; justify-content:space-between; align-items:flex-end}
+  @page { size: A4; margin: 12mm }
+  /* PRINT: hide interactive controls, show plain text for selects */
+  @media print{
+    .page{border:none; border-radius:0; margin:0; padding:0}
+    .actions{display:none}
+    h2{page-break-after: avoid}
+    table{page-break-inside: avoid}
+    body{background:#fff}
+    select{display:none !important}
+    .print-value{display:inline !important; white-space:pre-wrap}
+    input[type="text"], input[type="number"], input[type="date"], textarea{border:none; padding:0}
+  }
+  .print-value{display:none; color:inherit}
+</style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <div>
+        <div class="title">Headache Assessment Proforma</div>
+        <div class="muted">Fill, autosave locally, export/import, and print to A4</div>
+      </div>
+      <div class="actions">
+        <button id="printBtn" type="button">Print</button>
+        <button id="resetBtn" type="button">Reset</button>
+        <button id="exportBtn" type="button">Export</button>
+        <label class="field" style="gap:6px"><input id="importFile" type="file" accept="application/json" style="display:none"><button id="importBtn" type="button">Import</button></label>
+      </div>
+    </header>
+
+    <form id="hxForm" autocomplete="on">
+      <!-- Patient Details -->
+      <section class="grid cols-2" style="gap:12px; margin-bottom:8px">
+        <div class="grid cols-2" style="gap:8px">
+          <div class="row"><label style="min-width:70px">Patient</label><input name="patient" type="text" placeholder="Name" /></div>
+          <div class="row"><label style="min-width:50px">MRN</label><input name="mrn" type="text" /></div>
+        </div>
+        <div class="grid cols-2" style="gap:8px">
+          <div class="row"><label style="min-width:50px">DOB</label><input name="dob" type="text" placeholder="DD/MM/YYYY" /></div>
+          <div class="row"><label style="min-width:50px">Date</label><input name="date" type="date" /></div>
+        </div>
+        <div class="row"><label style="min-width:70px">Clinician</label><input name="clinician" type="text" /></div>
+        <div class="row"><label style="min-width:70px">Location</label><input name="location" type="text" placeholder="ED / Ward / OPD" /></div>
+      </section>
+
+      <!-- Triage / Red Flags -->
+      <h2>Red Flags (tick if present)</h2>
+      <div class="checkboxes small">
+        <label class="field"><input name="rf_thunderclap" type="checkbox"/> Thunderclap / worst ever</label>
+        <label class="field"><input name="rf_neurodeficit" type="checkbox"/> Focal neuro deficit / seizure</label>
+        <label class="field"><input name="rf_meningism" type="checkbox"/> Fever / neck stiffness</label>
+        <label class="field"><input name="rf_pregnancy" type="checkbox"/> Pregnancy / post-partum</label>
+        <label class="field"><input name="rf_new_over50" type="checkbox"/> New >50y or progressive change</label>
+        <label class="field"><input name="rf_cancer_hiv" type="checkbox"/> Cancer / HIV / immunosuppression</label>
+        <label class="field"><input name="rf_trauma" type="checkbox"/> Head trauma</label>
+        <label class="field"><input name="rf_anticoag" type="checkbox"/> Anticoagulation / coagulopathy</label>
+        <label class="field"><input name="rf_papillo" type="checkbox"/> Papilloedema</label>
+      </div>
+
+      <!-- Vitals -->
+      <h2>Vitals</h2>
+      <div class="grid cols-4">
+        <div class="row"><label>BP</label><input name="v_bp" type="text" placeholder="mmHg"/></div>
+        <div class="row"><label>HR</label><input name="v_hr" type="number" placeholder="bpm"/></div>
+        <div class="row"><label>Temp</label><input name="v_temp" type="text" placeholder="°C"/></div>
+        <div class="row"><label>SpO₂</label><input name="v_spo2" type="text" placeholder="%"/></div>
+      </div>
+
+      <!-- Headache History -->
+      <h2>Headache History</h2>
+      <div class="grid cols-3">
+        <div class="row"><label>Onset</label><select name="hx_onset"><option>Gradual</option><option>Sudden</option><option>Thunderclap</option></select><span class="print-value"></span></div>
+        <div class="row"><label>Duration</label><select name="hx_duration"><option>Minutes</option><option>Hours</option><option>Days</option><option>Chronic</option></select><span class="print-value"></span></div>
+        <div class="row"><label>Course</label><select name="hx_course"><option>Intermittent</option><option>Progressive</option><option>Recurrent</option></select><span class="print-value"></span></div>
+      </div>
+      <div class="grid cols-3">
+        <div class="row"><label>Location</label><select name="hx_location"><option>Holocranial</option><option>Unilateral R</option><option>Unilateral L</option><option>Frontal</option><option>Occipital</option><option>Periorbital</option></select><span class="print-value"></span></div>
+        <div class="row"><label>Character</label><select name="hx_character"><option>Throbbing</option><option>Pressure</option><option>Sharp</option><option>Burning</option></select><span class="print-value"></span></div>
+        <div class="row"><label>Severity</label><select name="hx_severity"><option>Mild</option><option>Moderate</option><option>Severe</option><option>10/10</option></select><span class="print-value"></span></div>
+      </div>
+      <div class="grid cols-3">
+        <div class="row"><label>Timing</label><select name="hx_timing"><option>AM</option><option>PM</option><option>Nocturnal</option><option>Awakens from sleep</option></select><span class="print-value"></span></div>
+        <div class="row"><label>Triggers</label><select name="hx_triggers"><option>None</option><option>Exertion</option><option>Valsalva</option><option>Posture</option><option>Menstruation</option><option>Food</option></select><span class="print-value"></span></div>
+        <div class="row"><label>Relief</label><select name="hx_relief"><option>Rest</option><option>Dark room</option><option>Simple analgesia</option><option>Triptan</option></select><span class="print-value"></span></div>
+      </div>
+
+      <!-- Associated features -->
+      <h2>Associated Features</h2>
+      <div class="checkboxes small">
+        <label class="field"><input name="as_nausea" type="checkbox"/> Nausea/Vomiting</label>
+        <label class="field"><input name="as_photo" type="checkbox"/> Photophobia</label>
+        <label class="field"><input name="as_phono" type="checkbox"/> Phonophobia</label>
+        <label class="field"><input name="as_aura" type="checkbox"/> Aura</label>
+        <label class="field"><input name="as_neck" type="checkbox"/> Neck pain/stiffness</label>
+        <label class="field"><input name="as_fever" type="checkbox"/> Fever</label>
+        <label class="field"><input name="as_neuro" type="checkbox"/> Neuro deficit</label>
+        <label class="field"><input name="as_autonomic" type="checkbox"/> Tearing/conjunctival injection/nasal blockage</label>
+      </div>
+
+      <!-- Context/Risk -->
+      <h2>Context & Risk Factors</h2>
+      <div class="grid cols-3">
+        <div class="row"><label>Pregnancy/PP</label><select name="rf_preg"><option>Not pregnant</option><option>Pregnant</option><option>Post-partum</option></select><span class="print-value"></span></div>
+        <div class="row"><label>Trauma</label><select name="rf_trauma_sel"><option>No</option><option>Yes</option></select><span class="print-value"></span></div>
+        <div class="row"><label>Immunosuppression</label><select name="rf_immuno"><option>No</option><option>Yes</option></select><span class="print-value"></span></div>
+      </div>
+      <div class="grid cols-2">
+        <div class="row"><label>Past headaches</label><select name="rf_past"><option>New headache</option><option>Similar to previous</option><option>Change from baseline</option></select><span class="print-value"></span></div>
+        <div class="row"><label>Family Hx migraine</label><select name="rf_famhx"><option>No</option><option>Yes</option></select><span class="print-value"></span></div>
+      </div>
+      <div class="row"><label style="min-width:120px">Meds (incl. OCP/anticoag)</label><input name="meds" type="text" placeholder="—" /></div>
+
+      <!-- Examination -->
+      <h2>Examination (brief)</h2>
+      <div class="grid cols-3">
+        <div class="row"><label>Consciousness</label><select name="ex_conscious"><option>Alert</option><option>Drowsy</option><option>Reduced</option></select><span class="print-value"></span></div>
+        <div class="row"><label>Neuro exam</label><select name="ex_neuro"><option>Non-focal</option><option>Focal</option></select><span class="print-value"></span></div>
+        <div class="row"><label>Fundoscopy</label><select name="ex_fundi"><option>Normal</option><option>Papilloedema</option><option>H'aemorrhages</option></select><span class="print-value"></span></div>
+      </div>
+      <div class="row"><label style="min-width:120px">Key findings</label><input name="ex_notes" type="text" placeholder="—" /></div>
+
+      <!-- Differential Builder -->
+      <h2>Working Diagnosis</h2>
+      <div class="grid cols-2">
+        <div>
+          <div class="muted" style="margin-bottom:4px">Primary</div>
+          <div class="checkboxes small">
+            <label class="field"><input name="dx_mig_wo" type="checkbox"/> Migraine without aura</label>
+            <label class="field"><input name="dx_mig_w" type="checkbox"/> Migraine with aura</label>
+            <label class="field"><input name="dx_tth" type="checkbox"/> Tension-type headache</label>
+            <label class="field"><input name="dx_cluster" type="checkbox"/> Cluster/TAC</label>
+          </div>
+        </div>
+        <div>
+          <div class="muted" style="margin-bottom:4px">Secondary</div>
+          <div class="checkboxes small">
+            <label class="field"><input name="dx_sah" type="checkbox"/> SAH</label>
+            <label class="field"><input name="dx_men" type="checkbox"/> Meningitis/encephalitis</label>
+            <label class="field"><input name="dx_gca" type="checkbox"/> GCA</label>
+            <label class="field"><input name="dx_iih" type="checkbox"/> IIH</label>
+            <label class="field"><input name="dx_cvst" type="checkbox"/> CVST</label>
+            <label class="field"><input name="dx_stroke" type="checkbox"/> Stroke</label>
+            <label class="field"><input name="dx_glaucoma" type="checkbox"/> Acute glaucoma</label>
+            <label class="field"><input name="dx_htn" type="checkbox"/> HTN emergency / Pre-eclampsia</label>
+            <label class="field"><input name="dx_sinus" type="checkbox"/> Sinusitis</label>
+            <label class="field"><input name="dx_co" type="checkbox"/> CO poisoning</label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Investigations -->
+      <h2>Investigations (if indicated)</h2>
+      <div class="checkboxes small">
+        <label class="field"><input name="ix_ct" type="checkbox"/> CT head (non-contrast)</label>
+        <label class="field"><input name="ix_cta" type="checkbox"/> CTA/CTV</label>
+        <label class="field"><input name="ix_mri" type="checkbox"/> MRI brain / MRV</label>
+        <label class="field"><input name="ix_lp" type="checkbox"/> Lumbar puncture</label>
+        <label class="field"><input name="ix_bloods" type="checkbox"/> FBC, U&E, CRP</label>
+        <label class="field"><input name="ix_esr" type="checkbox"/> ESR/CRP (GCA)</label>
+        <label class="field"><input name="ix_betaHCG" type="checkbox"/> β-hCG if uncertain</label>
+      </div>
+
+      <!-- Plan -->
+      <h2>Management Plan</h2>
+      <div class="grid cols-2">
+        <div class="row"><label style="min-width:120px">Acute treatment</label><select name="plan_acute"><option>Analgesia ladder</option><option>Migraine protocol</option><option>Cluster oxygen + triptan</option><option>Antibiotics/antivirals</option><option>Antihypertensives</option><option>MgSO₄ (eclampsia)</option></select><span class="print-value"></span></div>
+        <div class="row"><label style="min-width:120px">Disposition</label><select name="plan_disp"><option>Discharge with safety-net</option><option>ED observation</option><option>Admit medical</option><option>Neuro referral</option><option>Ophthalmology</option></select><span class="print-value"></span></div>
+      </div>
+      <textarea name="plan_notes" placeholder="Notes / doses / follow-up"></textarea>
+
+      <!-- Safety Net -->
+      <h2>Safety Net / Advice</h2>
+      <textarea name="advice" placeholder="Return if: sudden worst headache, neuro symptoms, fever/neck stiffness, visual loss, vomiting, pregnancy-related features, or no improvement."></textarea>
+
+      <!-- Summary -->
+      <h2>Summary</h2>
+      <textarea name="summary" placeholder="Concise impression and plan"></textarea>
+
+      <footer>
+        <div class="row" style="gap:16px"><span>Signature: ____________________________</span><span>Time: ________</span></div>
+        <span class="muted">Data stays in your browser (localStorage). Export/Import available.</span>
+      </footer>
+    </form>
+  </div>
+
+<script>
+(function(){
+  const form = document.getElementById('hxForm');
+  const KEY = 'headacheProforma.v1';
+
+  // helper: all fields
+  const fields = () => Array.from(form.querySelectorAll('input, textarea, select')).filter(el=>el.name && el.type!=='file');
+
+  // attach print-value spans to every select
+  function attachPrintValues(){
+    form.querySelectorAll('select').forEach(sel=>{
+      let sibling = sel.nextElementSibling;
+      if(!sibling || !sibling.classList.contains('print-value')){
+        sibling = document.createElement('span');
+        sibling.className = 'print-value';
+        sel.insertAdjacentElement('afterend', sibling);
+      }
+      sibling.textContent = sel.value || '';
+      sel.addEventListener('change', ()=> sibling.textContent = sel.value || '');
+    });
+  }
+
+  // autosave/restore
+  function save(){
+    const data = {};
+    fields().forEach(el=>{ data[el.name] = el.type==='checkbox' ? el.checked : el.value; });
+    localStorage.setItem(KEY, JSON.stringify(data));
+  }
+  function load(){
+    const raw = localStorage.getItem(KEY); if(!raw) return;
+    try{
+      const data = JSON.parse(raw);
+      Object.entries(data).forEach(([k,v])=>{
+        const el = form.elements[k]; if(!el) return;
+        if(el.type==='checkbox') el.checked = !!v; else el.value = v;
+      });
+    }catch(e){ console.warn('restore failed', e); }
+  }
+
+  // buttons
+  document.getElementById('printBtn').addEventListener('click', ()=> window.print());
+  document.getElementById('resetBtn').addEventListener('click', ()=>{
+    if(confirm('Clear all fields and local storage?')){ form.reset(); localStorage.removeItem(KEY); attachPrintValues(); }
+  });
+  document.getElementById('exportBtn').addEventListener('click', ()=>{
+    const blob = new Blob([localStorage.getItem(KEY) || '{}'], {type:'application/json'});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'headache-assessment.json'; a.click();
+  });
+  const importBtn = document.getElementById('importBtn');
+  const importFile = document.getElementById('importFile');
+  importBtn.addEventListener('click', ()=> importFile.click());
+  importFile.addEventListener('change', ()=>{
+    const f = importFile.files[0]; if(!f) return;
+    const reader = new FileReader();
+    reader.onload = e => { try{ localStorage.setItem(KEY, e.target.result); load(); attachPrintValues(); } catch(err){ alert('Import failed'); } };
+    reader.readAsText(f);
+  });
+
+  // before print: ensure spans show selected text
+  window.addEventListener('beforeprint', attachPrintValues);
+
+  // init
+  load();
+  attachPrintValues();
+  form.addEventListener('input', save);
+})();
+</script>
+</body>
+</html>
